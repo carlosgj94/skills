@@ -27,7 +27,7 @@ $repo-atlas Map this project’s architecture.
 $repo-atlas Walk me through this subsystem.
 ```
 
-Repo Atlas uses Python 3 for the HTML renderer. It can use Understand Anything for discovery and Archify for diagrams when available. It includes a built-in interactive map.
+Repo Atlas uses Python 3 for the HTML renderer. By default, it checks and uses Understand Anything for discovery and Archify for diagrams. It asks before falling back to direct source inspection or the built-in interactive map.
 
 Pull updates into this checkout to update the linked skill. Keep additional skills alongside Repo Atlas under `skills/`.
 

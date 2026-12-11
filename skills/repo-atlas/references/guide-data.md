@@ -9,7 +9,7 @@ python3 "<skill-dir>/scripts/render.py" "<temp-dir>/guide.json" "<output-dir>/re
   --repo-root "<repo-root>"
 ```
 
-Append `--archify diagram.html` when you have a local standalone HTML diagram actually produced by Archify. Codex authors the diagram from verified relationships in the repo. Use Archify's native input and its documented rendering workflow. Do not fetch or install a third-party tool as a side effect of generating a guide. Existing source references in the rest of the guide keep the explanation useful for local and private repositories.
+Append `--archify "<temp-dir>/diagram.html"` with the standalone HTML from the [Archify delivery workflow](integrations.md#archify). If the user approved fallback for Archify, omit the flag and use the bundled map. Existing source references in the rest of the guide keep the explanation useful for local and private repositories.
 
 The renderer embeds the appropriate bundled illustration. To use custom local raster art, pass `--image art.webp --image-alt "Brief description of the illustration"`. The result embeds its assets and uses no CDN. Use the filename `repo-atlas.html` for an overview or a descriptive name such as `repo-atlas-import-flow.html` when several focused guides sit together.
 

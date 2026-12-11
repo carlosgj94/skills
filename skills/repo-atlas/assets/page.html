@@ -170,14 +170,34 @@
       background-image: radial-gradient(#133ba728 1px, transparent 1px);
       background-size: 15px 15px;
     }
-    .map-lines { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+    .map-lines { position: absolute; z-index: 1; inset: 0; width: 100%; height: 100%; pointer-events: none; }
     .node-grid {
-      position: relative;
       display: grid;
       grid-template-columns: repeat(var(--columns, 3), minmax(0, 1fr));
       gap: 2.7rem 2rem;
     }
+    .map-groups { display: grid; gap: 1.75rem; }
+    .map-boundary { min-width: 0; border: 1px solid #7183b3; padding: .75rem; background: #e7ecfa; }
+    .boundary-heading {
+      position: relative;
+      z-index: 2;
+      width: fit-content;
+      margin-block-end: .6rem;
+      background: #e7ecfa;
+      overflow-wrap: anywhere;
+    }
+    .boundary-key, .boundary-transition { color: var(--rust); font-size: .8rem; }
+    .boundary-key::before {
+      display: inline-block;
+      width: 1.1rem;
+      margin-inline-end: .4rem;
+      border-top: 2px solid currentColor;
+      content: '';
+      vertical-align: middle;
+    }
     .node {
+      position: relative;
+      z-index: 2;
       text-align: left;
       color: var(--blue-deep);
       background: var(--paper-light);
@@ -206,6 +226,14 @@
     .source-list { display: grid; gap: .34rem; list-style: none; margin: 0; padding: 0; }
     code { font: .77rem / 1.55 var(--mono); overflow-wrap: anywhere; }
     .source-ref { display: inline-block; max-width: 100%; color: var(--blue-deep); }
+    .source-entry { padding: .7rem .85rem; border-bottom: 1px solid var(--line); scroll-margin-block-start: 1rem; }
+    .source-entry:target { background: var(--blue-light); }
+    .source-entry summary { color: var(--blue-deep); }
+    .source-entry pre { margin: .55rem 0 0; padding: .65rem; overflow-x: auto; background: var(--paper-light); }
+    .source-entry pre code { overflow-wrap: normal; }
+    .source-line { display: inline-block; min-width: 100%; }
+    .source-line mark { color: inherit; background: var(--blue-light); }
+    .line-number { display: inline-block; min-width: 5ch; margin-inline-end: 1ch; color: var(--muted); user-select: none; }
     .connections {
       min-width: 0;
       border-top: 1px solid var(--line);
@@ -359,6 +387,7 @@
     <section id="map" class="section" aria-labelledby="map-title">
       <div class="section-head">
         <h2 id="map-title">System map</h2>
+        <span id="boundary-key" class="boundary-key" hidden>Cross-boundary connections</span>
         <button id="clear-focus" class="link-button" type="button">View all components</button>
       </div>
       <div class="map">
@@ -406,6 +435,10 @@
       <div class="section-head"><h2 id="unknowns-title">Open questions</h2></div>
       <ul id="unknowns-list" class="unknowns"></ul>
     </section>
+    <section id="sources" class="section" aria-labelledby="sources-title" hidden>
+      <div class="section-head"><h2 id="sources-title">Source excerpts</h2></div>
+      <div id="source-entries"></div>
+    </section>
   </main>
   <footer class="site-footer">
     <div class="container">
@@ -422,6 +455,11 @@
     const byId = (id) => document.getElementById(id)
     const svgNS = 'http://www.w3.org/2000/svg'
     const nodes = new Map(atlas.nodes.map((node) => [node.id, node]))
+    const boundaries = new Map((atlas.boundaries || []).map((boundary) => [boundary.id, boundary.label]))
+    const sourceLinks = new Map(Object.entries(atlas.source_links || {}))
+    const sourceExcerpts = new Map(Object.entries(atlas.source_excerpts || {}).map(
+      ([reference, excerpt], index) => [reference, {...excerpt, id: 'source-' + (index + 1)}]
+    ))
     const nodeButtons = new Map()
     const stage = byId('map-stage')
     const grid = byId('nodes')
@@ -441,11 +479,27 @@
       return item
     }
 
+    function sourceReference(reference) {
+      const code = element('code', reference, 'source-ref')
+      const excerpt = sourceExcerpts.get(reference)
+      const url = sourceLinks.get(reference)
+      if (!excerpt && !url) return code
+      const link = element('a')
+      link.append(code)
+      if (excerpt) {
+        link.href = '#' + excerpt.id
+        link.addEventListener('click', () => { byId(excerpt.id).open = true })
+      } else {
+        link.href = url
+      }
+      return link
+    }
+
     function sourceList(paths) {
       const list = element('ul', '', 'source-list')
       for (const path of paths) {
         const row = element('li')
-        row.append(element('code', path, 'source-ref'))
+        row.append(sourceReference(path))
         list.append(row)
       }
       return list
@@ -474,9 +528,15 @@
       sectionLink('map', 'Map')
     }
 
-    function layoutColumns() {
-      const max = stage.clientWidth < 360 ? 2 : stage.clientWidth < 590 ? 3 : 4
-      grid.style.setProperty('--columns', Math.max(1, Math.min(max, atlas.nodes.length)))
+    function layoutColumns(nodeGrids) {
+      for (const target of nodeGrids) {
+        const max = target.clientWidth < 310 ? 2 : target.clientWidth < 535 ? 3 : 4
+        target.style.setProperty('--columns', Math.min(max, target.childElementCount))
+      }
+    }
+
+    function crossesBoundary(edge) {
+      return nodes.get(edge.from).boundary !== nodes.get(edge.to).boundary
     }
 
     function bounds(relativeTo, target) {
@@ -517,16 +577,11 @@
       if (!area.width || !area.height) return
       lineLayer.setAttribute('viewBox', `0 0 ${area.width} ${area.height}`)
       const defs = svg('defs')
-      const tip = svg('marker', {
-        id: 'arrow-tip',
-        markerWidth: 7,
-        markerHeight: 8,
-        refX: 6,
-        refY: 4,
-        orient: 'auto'
-      })
-      tip.append(svg('path', {d: 'M 0 0 L 7 4 L 0 8 L 2 4 Z', fill: '#173d9d'}))
-      defs.append(tip)
+      for (const [id, color] of [['arrow-tip', 'var(--blue)'], ['boundary-tip', 'var(--rust)']]) {
+        const tip = svg('marker', {id, markerWidth: 7, markerHeight: 8, refX: 6, refY: 4, orient: 'auto'})
+        tip.append(svg('path', {d: 'M 0 0 L 7 4 L 0 8 L 2 4 Z', fill: color}))
+        defs.append(tip)
+      }
       lineLayer.replaceChildren(defs)
       const boxes = new Map()
       for (const [id, button] of nodeButtons) boxes.set(id, bounds(area, button))
@@ -535,13 +590,14 @@
         const to = boxes.get(edge.to)
         if (!from || !to) continue
         const selected = edge.from === activeNode || edge.to === activeNode
+        const crossing = crossesBoundary(edge)
         const path = svg('path', {
           d: edgePath(from, to),
           fill: 'none',
-          stroke: '#173d9d',
+          stroke: crossing ? 'var(--rust)' : 'var(--blue)',
           'stroke-width': selected ? 2 : 1.2,
           opacity: activeNode && !selected ? .27 : .8,
-          'marker-end': 'url(#arrow-tip)'
+          'marker-end': crossing ? 'url(#boundary-tip)' : 'url(#arrow-tip)'
         })
         if (edge.status === 'inferred') path.setAttribute('stroke-dasharray', '4 3')
         lineLayer.append(path)
@@ -574,6 +630,11 @@
         if (edge.status === 'inferred') status.className = 'inferred'
         meta.append(document.createTextNode(edge.label + ' · '), status)
         row.append(direction, meta)
+        if (crossesBoundary(edge)) {
+          const fromBoundary = boundaries.get(nodes.get(edge.from).boundary) || 'Ungrouped'
+          const toBoundary = boundaries.get(nodes.get(edge.to).boundary) || 'Ungrouped'
+          row.append(element('p', fromBoundary + ' → ' + toBoundary, 'boundary-transition'))
+        }
         if (edge.evidence?.length) row.append(sourceList(edge.evidence))
         list.append(row)
       }
@@ -586,7 +647,8 @@
       const node = nodes.get(id)
       detail.replaceChildren()
       if (node) {
-        if (node.kind) detail.append(element('p', node.kind, 'small-label kind'))
+        const context = [boundaries.get(node.boundary), node.kind].filter(Boolean).join(' · ')
+        if (context) detail.append(element('p', context, 'small-label kind'))
         detail.append(element('h3', node.label), element('p', node.role, 'detail-role'))
         if (node.paths?.length) detail.append(sourceList(node.paths))
       } else {
@@ -601,7 +663,31 @@
       drawEdges()
     }
 
+    function mountBoundaries() {
+      const occupied = new Set(atlas.nodes.map((node) => node.boundary))
+      if (occupied.size === 1 && occupied.has(undefined)) return new Map([[undefined, grid]])
+      const nodeGrids = new Map()
+      grid.className = 'map-groups'
+      for (const [id, label] of boundaries) {
+        if (!occupied.has(id)) continue
+        const group = element('section', '', 'map-boundary')
+        group.setAttribute('aria-label', label)
+        const target = element('div', '', 'node-grid')
+        group.append(element('p', label, 'small-label boundary-heading'), target)
+        grid.append(group)
+        nodeGrids.set(id, target)
+      }
+      if (occupied.has(undefined)) {
+        const target = element('div', '', 'node-grid')
+        grid.append(target)
+        nodeGrids.set(undefined, target)
+      }
+      return nodeGrids
+    }
+
     function mountMap() {
+      const nodeGrids = mountBoundaries()
+      byId('boundary-key').hidden = !atlas.edges.some(crossesBoundary)
       for (const node of atlas.nodes) {
         const button = element('button', '', 'node')
         button.type = 'button'
@@ -611,7 +697,7 @@
         button.append(element('span', node.label, 'node-name'))
         button.addEventListener('click', () => showNode(activeNode === node.id ? null : node.id))
         nodeButtons.set(node.id, button)
-        grid.append(button)
+        nodeGrids.get(node.boundary).append(button)
       }
       byId('clear-focus').addEventListener('click', () => {
         const prior = activeNode
@@ -619,12 +705,12 @@
         nodeButtons.get(prior)?.focus()
       })
       const refresh = () => {
-        layoutColumns()
+        layoutColumns(nodeGrids.values())
         drawEdges()
       }
       if ('ResizeObserver' in window) new ResizeObserver(refresh).observe(stage)
       else window.addEventListener('resize', refresh)
-      layoutColumns()
+      layoutColumns(nodeGrids.values())
       showNode(atlas.nodes.length === 1 ? atlas.nodes[0].id : null)
     }
 
@@ -660,7 +746,7 @@
         position = index
         const step = steps[position]
         stepCopy.replaceChildren(element('h3', step.title), element('p', step.detail))
-        if (step.source) stepCopy.append(element('code', step.source, 'source-ref'))
+        if (step.source) stepCopy.append(sourceReference(step.source))
         buttons.forEach((button, n) => {
           if (position === n) button.setAttribute('aria-current', 'step')
           else button.removeAttribute('aria-current')
@@ -710,7 +796,7 @@
       for (const item of atlas.coverage) {
         const row = element('tr')
         const path = element('td')
-        path.append(element('code', item.path, 'source-ref'))
+        path.append(sourceReference(item.path))
         row.append(path, element('td', item.owner))
         if (withNotes) row.append(element('td', item.notes || ''))
         body.append(row)
@@ -724,12 +810,51 @@
       for (const item of atlas.unknowns) list.append(element('li', item))
     }
 
+    function mountSources() {
+      if (!sourceExcerpts.size) return
+      byId('sources').hidden = false
+      sectionLink('sources', 'Sources')
+      const entries = byId('source-entries')
+      for (const [reference, excerpt] of sourceExcerpts) {
+        const entry = element('details', '', 'source-entry')
+        entry.id = excerpt.id
+        const summary = element('summary')
+        summary.append(element('code', reference))
+        const pre = element('pre')
+        pre.tabIndex = 0
+        const code = element('code')
+        excerpt.lines.forEach((text, index) => {
+          const number = excerpt.start + index
+          const line = element('span', '', 'source-line')
+          const label = element('span', String(number), 'line-number')
+          label.setAttribute('aria-hidden', 'true')
+          const content = element(number === excerpt.line ? 'mark' : 'span', text)
+          line.append(label, content)
+          if (index) code.append('\n')
+          code.append(line)
+        })
+        pre.append(code)
+        entry.append(summary, pre)
+        entries.append(entry)
+      }
+      function openLinkedExcerpt() {
+        const target = byId(window.location.hash.slice(1))
+        if (target?.classList.contains('source-entry')) {
+          target.open = true
+          target.scrollIntoView()
+        }
+      }
+      window.addEventListener('hashchange', openLinkedExcerpt)
+      openLinkedExcerpt()
+    }
+
     setHeader()
     mountMap()
     mountArchify()
     mountWalkthrough()
     mountInventory()
     mountUnknowns()
+    mountSources()
   </script>
 </body>
 </html>

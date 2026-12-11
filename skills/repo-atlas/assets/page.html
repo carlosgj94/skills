@@ -1,0 +1,735 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Repo Atlas</title>
+  <style>
+    :root {
+      --paper: #f7f1e4;
+      --paper-light: #fbf7ee;
+      --paper-dark: #ece5d6;
+      --blue: #133ba7;
+      --blue-deep: #0c2776;
+      --blue-light: #dce5fc;
+      --ink: #1d2845;
+      --muted: #4c5873;
+      --line: #c9c4b8;
+      --line-on-blue: #ffffff52;
+      --rust: #943d20;
+      --serif: Georgia, 'Times New Roman', serif;
+      --sans: 'Helvetica Neue', Arial, sans-serif;
+      --mono: ui-monospace, SFMono-Regular, Consolas, monospace;
+    }
+    * { box-sizing: border-box; }
+    html { color: var(--ink); background: var(--paper); }
+    body { margin: 0; font: 1rem / 1.6 var(--sans); }
+    button, summary { cursor: pointer; }
+    button { font: inherit; }
+    a { color: inherit; text-underline-offset: .25em; }
+    p, h1, h2, h3, figure { margin: 0; }
+    [hidden] { display: none !important; }
+    :focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
+    button:disabled { cursor: default; opacity: .46; }
+    .visually-hidden {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+    .skip-link {
+      position: absolute;
+      z-index: 4;
+      left: 1rem;
+      top: 1rem;
+      padding: .5rem .75rem;
+      color: var(--blue);
+      background: var(--paper-light);
+      transform: translateY(-180%);
+    }
+    .skip-link:focus { transform: none; }
+    .container { width: min(91%, 75rem); margin-inline: auto; }
+    .small-label {
+      font-size: .73rem;
+      font-weight: 700;
+      letter-spacing: .095em;
+      text-transform: uppercase;
+    }
+    .hero {
+      color: var(--paper-light);
+      background-color: var(--blue-deep);
+      background-image: radial-gradient(ellipse at 75% 45%, #1949c3 0%, #133ba7 43%, #0c2776 100%);
+    }
+    .masthead {
+      min-height: 4.3rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: .75rem 2rem;
+      padding-block: 1rem;
+      border-bottom: 1px solid var(--line-on-blue);
+    }
+    .brand {
+      display: inline-flex;
+      flex: 0 0 auto;
+      gap: .65rem;
+      align-items: center;
+      font: bold 1.05rem / 1.15 var(--serif);
+      text-decoration: none;
+    }
+    .brand-mark {
+      display: inline-block;
+      width: 1.15rem;
+      height: 1rem;
+      background: repeating-linear-gradient(169deg, transparent 0 2px, currentColor 2px 3.5px);
+      clip-path: polygon(0 100%, 28% 42%, 46% 65%, 68% 0, 100% 100%);
+    }
+    .masthead nav { display: flex; flex-wrap: wrap; gap: .25rem 1.4rem; }
+    .masthead nav a { font-size: .82rem; padding-block: .2rem; text-decoration-color: transparent; }
+    .masthead nav a:hover { text-decoration-color: currentColor; }
+    .hero-copy {
+      padding-block: clamp(2.6rem, 7vw, 6.5rem) clamp(2.2rem, 5vw, 4.2rem);
+      display: grid;
+      gap: 1rem;
+    }
+    .hero-context {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: .5rem 1rem;
+      color: #e2e8fc;
+    }
+    .hero-context .revision {
+      display: inline-block;
+      border-left: 1px solid var(--line-on-blue);
+      padding-left: 1rem;
+      max-width: 100%;
+      color: inherit;
+      overflow-wrap: anywhere;
+      font: .77rem / 1.4 var(--mono);
+    }
+    h1 {
+      font: normal clamp(2.5rem, 7.3vw, 6.9rem) / .99 var(--serif);
+      letter-spacing: -.055em;
+      max-width: 17ch;
+      overflow-wrap: anywhere;
+      text-wrap: balance;
+    }
+    .hero-lead { max-width: 42rem; color: #eff2fe; font-size: clamp(1rem, 1.65vw, 1.22rem); }
+    .hero-art {
+      display: block;
+      aspect-ratio: 3.4;
+      width: 100%;
+      object-fit: cover;
+      object-position: 50% 58%;
+      min-height: 9.5rem;
+      background: var(--paper-dark);
+    }
+    .main { padding-block: clamp(2.5rem, 6vw, 5rem); }
+    .section { scroll-margin-block-start: 1.5rem; margin-block-end: clamp(2.6rem, 6vw, 5.3rem); }
+    .section:last-child { margin-block-end: 0; }
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: .75rem 2rem;
+      padding-block-end: 1rem;
+      margin-block-end: 1.4rem;
+      border-bottom: 1px solid var(--line);
+    }
+    h2 { font: normal clamp(2rem, 4.4vw, 3.5rem) / 1.04 var(--serif); letter-spacing: -.045em; }
+    h3 { font: normal 1.65rem / 1.1 var(--serif); overflow-wrap: anywhere; }
+    .kind { color: var(--blue-deep); }
+    .link-button {
+      border: 0;
+      border-bottom: 1px solid currentColor;
+      background: none;
+      color: var(--blue-deep);
+      font-size: .81rem;
+      font-weight: 700;
+      padding: .2rem 0;
+    }
+    .map {
+      display: grid;
+      border: 1px solid var(--line);
+      background: var(--paper-light);
+    }
+    .map-layout { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); }
+    .map-stage {
+      position: relative;
+      display: grid;
+      align-items: center;
+      min-width: 0;
+      padding: clamp(1rem, 3vw, 2.4rem);
+      background-image: radial-gradient(#133ba728 1px, transparent 1px);
+      background-size: 15px 15px;
+    }
+    .map-lines { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+    .node-grid {
+      position: relative;
+      display: grid;
+      grid-template-columns: repeat(var(--columns, 3), minmax(0, 1fr));
+      gap: 2.7rem 2rem;
+    }
+    .node {
+      text-align: left;
+      color: var(--blue-deep);
+      background: var(--paper-light);
+      border: 1px solid #4760a4;
+      border-radius: 0;
+      padding: .78rem;
+      min-width: 0;
+      min-height: 3.75rem;
+      line-height: 1.22;
+      overflow-wrap: anywhere;
+      box-shadow: .2rem .2rem 0 #133ba717;
+    }
+    .node:hover { background: var(--blue-light); }
+    .node[aria-pressed="true"] { color: white; background: var(--blue); box-shadow: .2rem .2rem 0 #133ba743; }
+    .node:focus-visible { outline-color: var(--blue-deep); }
+    .node .small-label { display: block; margin-block-end: .25rem; font-size: .63rem; color: inherit; }
+    .node-name { display: block; font-weight: 700; font-size: .93rem; }
+    .detail {
+      border-left: 1px solid var(--line);
+      padding: clamp(1.05rem, 3vw, 2rem);
+      min-width: 0;
+      background: var(--paper-light);
+    }
+    .detail > :not(:first-child) { margin-top: .65rem; }
+    .detail-role { color: var(--muted); font-size: .95rem; }
+    .source-list { display: grid; gap: .34rem; list-style: none; margin: 0; padding: 0; }
+    code { font: .77rem / 1.55 var(--mono); overflow-wrap: anywhere; }
+    .source-ref { display: inline-block; max-width: 100%; color: var(--blue-deep); }
+    .connections {
+      min-width: 0;
+      border-top: 1px solid var(--line);
+      padding: 1rem clamp(1rem, 3vw, 2rem);
+    }
+    .connections summary, .extra-diagram summary, .exercise summary { color: var(--blue-deep); font-weight: 700; }
+    .relationship-list {
+      list-style: none;
+      padding: 0;
+      margin: .7rem 0 0;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 15.5rem), 1fr));
+      gap: 0 1.6rem;
+    }
+    .relationship {
+      min-width: 0;
+      border-top: 1px solid var(--line);
+      padding: .65rem 0;
+      overflow-wrap: anywhere;
+    }
+    .relationship .meta {
+      font-size: .8rem;
+      margin-top: .22rem;
+      color: var(--muted);
+    }
+    .relationship .inferred { color: var(--rust); }
+    .direction { margin-inline: .33rem; color: var(--blue); }
+    .extra-diagram, .exercise {
+      padding: 1rem 1.15rem;
+      margin-top: 1rem;
+      border: 1px solid var(--line);
+      background: var(--paper-light);
+    }
+    .extra-diagram iframe { display: block; width: 100%; min-height: 34rem; margin-top: 1rem; border: 1px solid var(--line); }
+    .lesson {
+      display: grid;
+      grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr);
+      border: 1px solid var(--line);
+      background: var(--paper-light);
+    }
+    .steps { display: grid; list-style: none; margin: 0; padding: 0; min-width: 0; }
+    .steps li + li { border-top: 1px solid var(--line); }
+    .steps button {
+      width: 100%;
+      border: 0;
+      background: transparent;
+      min-height: 3.15rem;
+      display: grid;
+      grid-template-columns: 1.45rem 1fr;
+      gap: .65rem;
+      align-items: center;
+      padding: .6rem 1rem;
+      text-align: left;
+      color: var(--blue-deep);
+      line-height: 1.3;
+      overflow-wrap: anywhere;
+    }
+    .steps button[aria-current="step"] { color: white; background: var(--blue); }
+    .steps button:hover:not([aria-current]) { background: var(--blue-light); }
+    .steps button:focus-visible { outline-offset: -3px; }
+    .steps button span:first-child { font: .74rem / 1.2 var(--mono); text-align: center; }
+    .step-detail {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-width: 0;
+      gap: 1.35rem;
+      border-left: 1px solid var(--line);
+      padding: clamp(1.15rem, 3.5vw, 2.2rem);
+    }
+    .step-copy > * + * { margin-top: .65rem; }
+    .step-copy p { color: var(--muted); }
+    .step-actions { display: flex; justify-content: space-between; gap: .75rem; }
+    .step-actions button {
+      border: 1px solid var(--blue-deep);
+      background: transparent;
+      color: var(--blue-deep);
+      font-size: .84rem;
+      font-weight: 700;
+      padding: .35rem .7rem;
+    }
+    .step-actions button:hover:not(:disabled) { color: white; background: var(--blue); }
+    .exercise p { margin-top: .6rem; }
+    .inventory { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: .94rem; }
+    .inventory th, .inventory td { padding: .7rem .75rem; text-align: left; vertical-align: top; overflow-wrap: anywhere; }
+    .inventory thead th { color: var(--paper-light); background: var(--blue-deep); font-size: .8rem; }
+    .inventory tbody tr { border-bottom: 1px solid var(--line); }
+    .inventory tbody tr:nth-child(even) { background: var(--paper-light); }
+    .inventory th:first-child { width: 37%; }
+    .unknowns { margin: 0; padding-inline-start: 1.2rem; }
+    .unknowns li { margin-block: .45rem; }
+    .site-footer { color: var(--blue-deep); background: var(--paper-dark); }
+    .site-footer .container {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: .75rem;
+      padding-block: 1.4rem;
+      border-top: 1px solid var(--line);
+    }
+    .site-footer a:last-child { font-size: .8rem; }
+    @media (max-width: 59rem) {
+      .map-layout { grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); }
+      .node-grid { gap: 2.25rem 1rem; }
+    }
+    @media (max-width: 43.5rem) {
+      .map-layout, .lesson { grid-template-columns: minmax(0, 1fr); }
+      .detail, .step-detail { border-left: 0; border-top: 1px solid var(--line); }
+      .node-grid { gap: 1.8rem 1.1rem; }
+      .hero-copy { gap: .72rem; }
+    }
+    @media (max-width: 27rem) {
+      .masthead { align-items: flex-start; }
+      .masthead nav { justify-content: flex-end; gap: .15rem .65rem; }
+      .masthead nav a { font-size: .74rem; }
+      .node { min-height: 3.2rem; padding: .51rem; }
+      .node-name { font-size: .85rem; }
+      .hero-art { object-position: 55% 60%; }
+      .inventory th, .inventory td { padding-inline: .45rem; }
+    }
+    @media print {
+      .hero, .inventory thead th { color: var(--ink); background: white; }
+      .hero-lead, .hero-context { color: var(--muted); }
+      .container { width: 100%; }
+      .masthead nav, .site-footer, .step-actions, .extra-diagram { display: none; }
+      .map, .lesson, .inventory tbody tr { break-inside: avoid; }
+    }
+  </style>
+</head>
+<body id="top">
+  <a class="skip-link" href="#content">Skip to content</a>
+  <header class="hero">
+    <div class="container">
+      <div class="masthead">
+        <a class="brand" href="#top"><span class="brand-mark" aria-hidden="true"></span>Repo Atlas</a>
+        <nav id="navigation" aria-label="On this page"></nav>
+      </div>
+      <div class="hero-copy">
+        <div class="hero-context">
+          <span id="mode" class="small-label"></span>
+          <code id="revision" class="revision" hidden></code>
+        </div>
+        <h1 id="page-title"></h1>
+        <p id="page-summary" class="hero-lead"></p>
+      </div>
+    </div>
+    <figure><img id="hero-image" class="hero-art" alt="" decoding="async"></figure>
+  </header>
+  <main id="content" class="container main">
+    <noscript><p>Enable JavaScript to explore the component map and walkthrough.</p></noscript>
+    <section id="map" class="section" aria-labelledby="map-title">
+      <div class="section-head">
+        <h2 id="map-title">System map</h2>
+        <button id="clear-focus" class="link-button" type="button">View all components</button>
+      </div>
+      <div class="map">
+        <div class="map-layout">
+          <div id="map-stage" class="map-stage">
+            <svg id="map-lines" class="map-lines" aria-hidden="true" focusable="false"></svg>
+            <div id="nodes" class="node-grid" aria-label="Map components"></div>
+          </div>
+          <aside id="node-detail" class="detail" aria-label="Component details" aria-live="polite"></aside>
+        </div>
+        <details id="connection-panel" class="connections" open>
+          <summary id="connection-heading">Relationships</summary>
+          <ul id="relationships" class="relationship-list"></ul>
+        </details>
+      </div>
+      <details id="archify" class="extra-diagram" hidden>
+        <summary>Open interactive Archify map</summary>
+      </details>
+    </section>
+    <section id="walkthrough" class="section" aria-labelledby="walkthrough-title" hidden>
+      <div class="section-head"><h2 id="walkthrough-title">Walkthrough</h2></div>
+      <div class="lesson">
+        <ol id="step-list" class="steps"></ol>
+        <div class="step-detail">
+          <div id="step-copy" class="step-copy" aria-live="polite"></div>
+          <div class="step-actions">
+            <button type="button" id="step-back">Previous</button>
+            <button type="button" id="step-next">Next</button>
+          </div>
+        </div>
+      </div>
+      <details id="exercise" class="exercise" hidden>
+        <summary id="exercise-question"></summary>
+        <p id="exercise-answer"></p>
+      </details>
+    </section>
+    <section id="inventory" class="section" aria-labelledby="inventory-title" hidden>
+      <div class="section-head"><h2 id="inventory-title">Inventory</h2></div>
+      <table class="inventory">
+        <thead><tr id="inventory-head"><th scope="col">Path</th><th scope="col">Responsibility</th></tr></thead>
+        <tbody id="inventory-rows"></tbody>
+      </table>
+    </section>
+    <section id="unknowns" class="section" aria-labelledby="unknowns-title" hidden>
+      <div class="section-head"><h2 id="unknowns-title">Open questions</h2></div>
+      <ul id="unknowns-list" class="unknowns"></ul>
+    </section>
+  </main>
+  <footer class="site-footer">
+    <div class="container">
+      <a class="brand" href="#top"><span class="brand-mark" aria-hidden="true"></span>Repo Atlas</a>
+      <a href="#top">Back to top ↑</a>
+    </div>
+  </footer>
+
+  <script type="application/json" id="atlas-data">__ATLAS_DATA__</script>
+  <script>
+    'use strict'
+
+    const atlas = JSON.parse(document.getElementById('atlas-data').textContent)
+    const byId = (id) => document.getElementById(id)
+    const svgNS = 'http://www.w3.org/2000/svg'
+    const nodes = new Map(atlas.nodes.map((node) => [node.id, node]))
+    const nodeButtons = new Map()
+    const stage = byId('map-stage')
+    const grid = byId('nodes')
+    const lineLayer = byId('map-lines')
+    let activeNode = null
+
+    function element(tag, value, className) {
+      const item = document.createElement(tag)
+      if (value) item.textContent = value
+      if (className) item.className = className
+      return item
+    }
+
+    function svg(tag, attributes = {}) {
+      const item = document.createElementNS(svgNS, tag)
+      Object.entries(attributes).forEach(([name, value]) => item.setAttribute(name, value))
+      return item
+    }
+
+    function sourceList(paths) {
+      const list = element('ul', '', 'source-list')
+      for (const path of paths) {
+        const row = element('li')
+        row.append(element('code', path, 'source-ref'))
+        list.append(row)
+      }
+      return list
+    }
+
+    function sectionLink(id, label) {
+      const link = element('a', label)
+      link.href = '#' + id
+      byId('navigation').append(link)
+    }
+
+    function setHeader() {
+      const focus = atlas.mode === 'focus'
+      document.title = atlas.title + ' · Repo Atlas'
+      byId('mode').textContent = focus ? 'Subsystem walkthrough' : 'Repository overview'
+      byId('map-title').textContent = focus ? 'Component map' : 'System map'
+      byId('page-title').textContent = atlas.title
+      byId('page-summary').textContent = atlas.summary
+      if (atlas.revision) {
+        byId('revision').textContent = atlas.revision
+        byId('revision').hidden = false
+      }
+      const art = byId('hero-image')
+      art.src = atlas.image.src
+      art.alt = atlas.image.alt
+      sectionLink('map', 'Map')
+    }
+
+    function layoutColumns() {
+      const max = stage.clientWidth < 360 ? 2 : stage.clientWidth < 590 ? 3 : 4
+      grid.style.setProperty('--columns', Math.max(1, Math.min(max, atlas.nodes.length)))
+    }
+
+    function bounds(relativeTo, target) {
+      const rect = target.getBoundingClientRect()
+      const left = rect.left - relativeTo.left
+      const top = rect.top - relativeTo.top
+      return {
+        left, top,
+        x: left + rect.width / 2,
+        y: top + rect.height / 2,
+        right: left + rect.width,
+        bottom: top + rect.height
+      }
+    }
+
+    function edgePath(start, end) {
+      const deltaX = end.x - start.x
+      const deltaY = end.y - start.y
+      if (start.x === end.x && start.y === end.y) {
+        const x = start.right
+        const y = start.y
+        return `M ${x} ${y - 7} C ${x + 23} ${y - 20}, ${x + 23} ${y + 20}, ${x + 2} ${y + 7}`
+      }
+      if (Math.abs(deltaX) > Math.abs(deltaY)) {
+        const fromX = deltaX > 0 ? start.right : start.left
+        const toX = deltaX > 0 ? end.left - 3 : end.right + 3
+        const midX = (fromX + toX) / 2
+        return `M ${fromX} ${start.y} C ${midX} ${start.y}, ${midX} ${end.y}, ${toX} ${end.y}`
+      }
+      const fromY = deltaY > 0 ? start.bottom : start.top
+      const toY = deltaY > 0 ? end.top - 3 : end.bottom + 3
+      const midY = (fromY + toY) / 2
+      return `M ${start.x} ${fromY} C ${start.x} ${midY}, ${end.x} ${midY}, ${end.x} ${toY}`
+    }
+
+    function drawEdges() {
+      const area = stage.getBoundingClientRect()
+      if (!area.width || !area.height) return
+      lineLayer.setAttribute('viewBox', `0 0 ${area.width} ${area.height}`)
+      const defs = svg('defs')
+      const tip = svg('marker', {
+        id: 'arrow-tip',
+        markerWidth: 7,
+        markerHeight: 8,
+        refX: 6,
+        refY: 4,
+        orient: 'auto'
+      })
+      tip.append(svg('path', {d: 'M 0 0 L 7 4 L 0 8 L 2 4 Z', fill: '#173d9d'}))
+      defs.append(tip)
+      lineLayer.replaceChildren(defs)
+      const boxes = new Map()
+      for (const [id, button] of nodeButtons) boxes.set(id, bounds(area, button))
+      for (const edge of atlas.edges) {
+        const from = boxes.get(edge.from)
+        const to = boxes.get(edge.to)
+        if (!from || !to) continue
+        const selected = edge.from === activeNode || edge.to === activeNode
+        const path = svg('path', {
+          d: edgePath(from, to),
+          fill: 'none',
+          stroke: '#173d9d',
+          'stroke-width': selected ? 2 : 1.2,
+          opacity: activeNode && !selected ? .27 : .8,
+          'marker-end': 'url(#arrow-tip)'
+        })
+        if (edge.status === 'inferred') path.setAttribute('stroke-dasharray', '4 3')
+        lineLayer.append(path)
+      }
+    }
+
+    function showRelationships(id) {
+      const panel = byId('connection-panel')
+      panel.hidden = !atlas.edges.length
+      if (panel.hidden) return
+      const related = id
+        ? atlas.edges.filter((edge) => edge.from === id || edge.to === id)
+        : atlas.edges
+      byId('connection-heading').textContent = id ? 'Relationships for ' + nodes.get(id).label : 'Relationships'
+      const list = byId('relationships')
+      list.replaceChildren()
+      if (!related.length) {
+        list.append(element('li', 'No relationships recorded for this component.', 'relationship'))
+      }
+      const statuses = {source: 'Source evidence', observed: 'Observed behavior', inferred: 'Inferred relationship'}
+      for (const edge of related) {
+        const row = element('li', '', 'relationship')
+        const direction = element('p')
+        const arrow = element('span', '→', 'direction')
+        arrow.setAttribute('aria-label', 'to')
+        direction.append(element('strong', nodes.get(edge.from)?.label || edge.from), arrow)
+        direction.append(element('strong', nodes.get(edge.to)?.label || edge.to))
+        const meta = element('p', '', 'meta')
+        const status = element('span', statuses[edge.status] || edge.status)
+        if (edge.status === 'inferred') status.className = 'inferred'
+        meta.append(document.createTextNode(edge.label + ' · '), status)
+        row.append(direction, meta)
+        if (edge.evidence?.length) row.append(sourceList(edge.evidence))
+        list.append(row)
+      }
+    }
+
+    function showNode(id) {
+      activeNode = id
+      for (const [key, button] of nodeButtons) button.setAttribute('aria-pressed', key === id)
+      const detail = byId('node-detail')
+      const node = nodes.get(id)
+      detail.replaceChildren()
+      if (node) {
+        if (node.kind) detail.append(element('p', node.kind, 'small-label kind'))
+        detail.append(element('h3', node.label), element('p', node.role, 'detail-role'))
+        if (node.paths?.length) detail.append(sourceList(node.paths))
+      } else {
+        detail.append(
+          element('p', 'Explore the map', 'small-label kind'),
+          element('h3', atlas.nodes.length === 1 ? 'One component' : atlas.nodes.length + ' components'),
+          element('p', 'Select a component to see what it owns, where it lives, and the relationships it participates in.', 'detail-role')
+        )
+      }
+      byId('clear-focus').hidden = !node
+      showRelationships(id)
+      drawEdges()
+    }
+
+    function mountMap() {
+      for (const node of atlas.nodes) {
+        const button = element('button', '', 'node')
+        button.type = 'button'
+        button.setAttribute('aria-pressed', 'false')
+        button.setAttribute('aria-controls', 'node-detail relationships')
+        if (node.kind) button.append(element('span', node.kind, 'small-label'))
+        button.append(element('span', node.label, 'node-name'))
+        button.addEventListener('click', () => showNode(activeNode === node.id ? null : node.id))
+        nodeButtons.set(node.id, button)
+        grid.append(button)
+      }
+      byId('clear-focus').addEventListener('click', () => {
+        const prior = activeNode
+        showNode(null)
+        nodeButtons.get(prior)?.focus()
+      })
+      const refresh = () => {
+        layoutColumns()
+        drawEdges()
+      }
+      if ('ResizeObserver' in window) new ResizeObserver(refresh).observe(stage)
+      else window.addEventListener('resize', refresh)
+      layoutColumns()
+      showNode(atlas.nodes.length === 1 ? atlas.nodes[0].id : null)
+    }
+
+    function mountArchify() {
+      if (!atlas.archify) return
+      const panel = byId('archify')
+      panel.hidden = false
+      panel.addEventListener('toggle', () => {
+        if (!panel.open || panel.querySelector('iframe')) return
+        const frame = element('iframe')
+        frame.title = 'Archify diagram'
+        frame.setAttribute('sandbox', 'allow-scripts allow-downloads')
+        frame.referrerPolicy = 'no-referrer'
+        frame.srcdoc = atlas.archify
+        panel.append(frame)
+      })
+    }
+
+    function mountWalkthrough() {
+      const steps = atlas.walkthrough || []
+      if (!steps.length && !atlas.exercise) return
+      byId('walkthrough').hidden = false
+      sectionLink('walkthrough', 'Walkthrough')
+      const stepList = byId('step-list')
+      const prev = byId('step-back')
+      const next = byId('step-next')
+      const stepCopy = byId('step-copy')
+      const buttons = []
+      let position = 0
+
+      function showStep(index) {
+        if (index < 0 || index >= steps.length) return
+        position = index
+        const step = steps[position]
+        stepCopy.replaceChildren(element('h3', step.title), element('p', step.detail))
+        if (step.source) stepCopy.append(element('code', step.source, 'source-ref'))
+        buttons.forEach((button, n) => {
+          if (position === n) button.setAttribute('aria-current', 'step')
+          else button.removeAttribute('aria-current')
+        })
+        prev.disabled = position === 0
+        next.disabled = position + 1 === steps.length
+      }
+
+      steps.forEach((step, index) => {
+        const item = element('li')
+        const button = element('button')
+        button.type = 'button'
+        button.setAttribute('aria-controls', 'step-copy')
+        const number = element('span', String(index + 1).padStart(2, '0'))
+        number.setAttribute('aria-hidden', 'true')
+        button.append(number, element('span', step.title))
+        button.addEventListener('click', () => showStep(index))
+        buttons.push(button)
+        item.append(button)
+        stepList.append(item)
+      })
+      if (steps.length) {
+        prev.addEventListener('click', () => showStep(position - 1))
+        next.addEventListener('click', () => showStep(position + 1))
+        showStep(0)
+      } else {
+        stepList.parentElement.hidden = true
+      }
+      if (atlas.exercise) {
+        byId('exercise-question').textContent = atlas.exercise.question
+        byId('exercise-answer').textContent = atlas.exercise.answer
+        byId('exercise').hidden = false
+      }
+    }
+
+    function mountInventory() {
+      if (!atlas.coverage?.length) return
+      byId('inventory').hidden = false
+      sectionLink('inventory', 'Inventory')
+      const withNotes = atlas.coverage.some((row) => row.notes)
+      if (withNotes) {
+        const heading = element('th', 'Notes')
+        heading.scope = 'col'
+        byId('inventory-head').append(heading)
+      }
+      const body = byId('inventory-rows')
+      for (const item of atlas.coverage) {
+        const row = element('tr')
+        const path = element('td')
+        path.append(element('code', item.path, 'source-ref'))
+        row.append(path, element('td', item.owner))
+        if (withNotes) row.append(element('td', item.notes || ''))
+        body.append(row)
+      }
+    }
+
+    function mountUnknowns() {
+      if (!atlas.unknowns?.length) return
+      byId('unknowns').hidden = false
+      const list = byId('unknowns-list')
+      for (const item of atlas.unknowns) list.append(element('li', item))
+    }
+
+    setHeader()
+    mountMap()
+    mountArchify()
+    mountWalkthrough()
+    mountInventory()
+    mountUnknowns()
+  </script>
+</body>
+</html>

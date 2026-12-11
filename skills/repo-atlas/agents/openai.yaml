@@ -1,0 +1,6 @@
+interface:
+  display_name: "Repo Atlas"
+  short_description: "Visual tours of repositories and subsystems"
+  default_prompt: "Use $repo-atlas to map this repository and guide me through its main components."
+  icon_small: "./assets/icon.svg"
+  icon_large: "./assets/icon.svg"

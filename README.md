@@ -5,6 +5,7 @@ Keep each Codex skill in its own directory under `skills/`. Commit the whole ski
 | Skill | What it does |
 | --- | --- |
 | [Repo Atlas](skills/repo-atlas/SKILL.md) | Creates an illustrated, interactive guide to a whole project or a specific part of it. |
+| [Juar’s Nicotine+ Imports for LaCie and PodBox](skills/juar-nicotine-lacie-podbox-import/SKILL.md) | Prepares albums and verifies transfers to Juar’s LaCie library and PodBox iPod Classic using his audio, artwork, and cleanup preferences. |
 
 ## Install Repo Atlas for local Codex
 

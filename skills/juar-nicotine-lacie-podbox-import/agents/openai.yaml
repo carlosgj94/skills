@@ -1,0 +1,4 @@
+interface:
+  display_name: "Juar’s Nicotine+ Imports for LaCie and PodBox"
+  short_description: "Import Juar’s Nicotine+ albums to LaCie and PodBox"
+  default_prompt: "Use $juar-nicotine-lacie-podbox-import for my next Nicotine+ batch."
